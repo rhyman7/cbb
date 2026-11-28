@@ -68,3 +68,11 @@ convention changes. The rules follow the NBA, NFL and CFB dashboards'.
   under white letters: `tcExcept()` in `teamcolors.js`, worked out per team because the colors come
   with `data.json`. Never black lettering. Screen only: on paper a team keeps its listed pair
   (`--tcp…` and the last rule in `cbb.css`). The football sites list their teams by name instead.
+
+## Browser tab titles (Nov 28, 2026)
+
+One pattern on every page (one-page-frame step 7): "Page · League · Nightly Hardwood Slate", in sentence
+case, with the league's own home page as "League matchups · Nightly Hardwood Slate". The titles set in
+script (the week or day in view, a matchup's teams) follow it too. The printable pages
+(`print.html` and the print title set in script) and the PDF report keep their own titles, so
+nothing printed changes.
