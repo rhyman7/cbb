@@ -21,6 +21,10 @@ async function init() {
   back.href = dayHref(g.date);
   back.textContent = g.date === DATA.slateDate ? "All matchups" : `${fmtDay(g.date, { month: "short", day: "numeric" })} games`;
   document.title = `${g.away} ${g.neutral ? "vs" : "@"} ${g.home} · CBB Matchups`;
+  // the page title names the game (the header under it has the full names and records)
+  const nick = a => (team(a) || {}).short || a;
+  const pageTitle = document.getElementById("pageTitle");
+  if (pageTitle) pageTitle.textContent = `${nick(g.away)} ${g.neutral ? "vs" : "at"} ${nick(g.home)}`;
   const parts = renderMatchupParts(g);
   gameHeader.innerHTML = parts.head;
   drawBreakdown(g);

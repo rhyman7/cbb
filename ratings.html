@@ -13,10 +13,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <link rel="stylesheet" href="style.css?v=202611261430">
-<link rel="stylesheet" href="cbb.css?v=202611261430">
+<link rel="stylesheet" href="cbb.css?v=202611281800">
+<link rel="stylesheet" href="/site.css?v=20261128">
 <link rel="stylesheet" href="insights.css?v=202611281900">
 </head>
-<body data-page="ratings">
+<body data-page="ratings" data-frame="1">
 <script src="/site-bar.js" data-shell="2"></script>
 <header class="topbar">
   <h1><a href="index.html" class="home-link">CBB Matchups</a></h1>
@@ -29,16 +30,19 @@
   <a href="/basketball/" class="league-link no-print">All boards</a>
 </header>
 
-<main id="app">
-  <section class="week-head">
+<main id="app" class="wgb-page">
+  <div class="wgb-title">
     <div>
-      <h2 class="week-title">Team Ratings</h2>
-      <p id="ratingsSub" class="week-sub"></p>
+      <div class="wgb-eyebrow">Basketball · College</div>
+      <h1 class="wgb-h1">College basketball team ratings</h1>
+      <p id="ratingsSub" class="wgb-lede"></p>
     </div>
-    <div class="week-filters">
-      <select id="confFilter" aria-label="Conference or Top 25"></select>
-    </div>
-  </section>
+    <a class="wgb-how no-print" href="how-to-read.html">New here? How to read this page</a>
+  </div>
+  <div id="pageControls" class="page-controls no-print">
+    <select id="confFilter" aria-label="Conference or Top 25"></select>
+    <span class="wgb-spacer"></span>
+  </div>
   <div id="ratingsTable" class="ratings-wrap"><div class="empty-note">Loading...</div></div>
   <p class="rt-note"><b>Last 10</b> is the average game rating over the last 10 games against Division I teams: the margin plus the opponent's SRS, with home court taken out. <b>Luck</b> is actual wins minus the wins a team's points scored and allowed predict (Pythagorean, Division I games); a big plus means close games have gone its way and the record likely overstates the team. <b>Close</b> is the record in games decided by 5 points or fewer, or overtime. <b>Opp 3P%</b> is mostly out of a defense's control, so a very low number tends to rise. Click any column to sort.</p>
   <p class="edge-key">Click a column to sort. Stats count games between two Division I teams; W-L counts every game. The number before a team is its AP Top 25 rank. Adj. off and Adj. def are points scored and allowed per 100 possessions, adjusted for the opponents each team has faced and for home court (a ridge regression over every game, the same method as the football EPA ratings). Adj. net is the difference. Net is the raw version. SRS is the same idea in points per game: how many points better than an average team on a neutral floor. SoS is the strength of schedule in points. The last eight columns are the Four Factors on offense and defense.</p>
@@ -48,9 +52,9 @@
   <p>Stats cover men's Division I games against other Division I teams this season, through the latest finished games, from <a href="https://github.com/sportsdataverse/hoopR-mbb-data" rel="noopener">sportsdataverse's hoopR data</a>. Records count every game. Ranks are out of all Division I teams; the number before a team is its AP Top 25 rank. Live scores and lines: ESPN.</p>
 </footer>
 
-<script src="teamcolors.js?v=202611172030"></script>
-<script src="common.js?v=202611172030"></script>
+<script src="teamcolors.js?v=202611281800"></script>
+<script src="common.js?v=202611281800"></script>
 <script src="insights.js?v=202611281900"></script>
-<script src="ratings.js?v=202611281900"></script>
+<script src="ratings.js?v=202611281800"></script>
 </body>
 </html>
