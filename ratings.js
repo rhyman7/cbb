@@ -38,7 +38,7 @@ async function init() {
     return;
   }
   document.getElementById("ratingsSub").textContent =
-    `${DATA.gamesCounted} Division I games through ${fmtDay(DATA.throughDate, { month: "long", day: "numeric" })}. League average ${DATA.league.ortg} points per 100 possessions, pace ${DATA.league.pace}, home court ${dispNum(DATA.league.homeCourt)} points.`;
+    `Every team rated by points per 100 possessions, adjusted for the opponents it has faced. ${DATA.gamesCounted} Division I games through ${fmtDay(DATA.throughDate, { month: "long", day: "numeric" })}. League average ${DATA.league.ortg} points per 100 possessions, pace ${DATA.league.pace}, home court ${dispNum(DATA.league.homeCourt)} points.`;
   const confSel = document.getElementById("confFilter");
   confSel.innerHTML = `<option value="">All Division I</option><option value="top25">Top 25</option>`
     + Object.keys(DATA.conferences).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
