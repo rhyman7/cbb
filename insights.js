@@ -12,6 +12,9 @@ const LG = {
   feed: "/bb-value-board/docs/feed/cbb.json",
   boardGame: "/bb-value-board/docs/cbb/game.html?game=",
   college: true,
+  // the college model's raw total is still shown where no total is posted (true); the NBA site sets
+  // false (bb-value-board decision 0.4, Dec 3, 2026)
+  rawModelTotal: true,
 };
 
 /* ---------------- small helpers ---------------- */
@@ -402,7 +405,7 @@ function boardPanel(g) {
     <h4>Model and injuries <span class="th-note">from the value board</span></h4>
     <div class="bk-chips">
       <div><span class="lbl">Model line</span><b>${escapeHtml(spreadLabel(g, +Number(proj).toFixed(1)) || "—")}</b></div>
-      <div><span class="lbl">Model total</span><b>${b.projection_total != null ? b.projection_total : b.total != null ? Number(b.total).toFixed(1) : "—"}</b></div>
+      <div><span class="lbl">Model total</span><b>${b.mkt_total != null && b.projection_total != null ? b.projection_total : LG.rawModelTotal && b.total != null ? Number(b.total).toFixed(1) : "—"}</b></div>
       <div><span class="lbl">${escapeHtml(h.abbr)} win chance</span><b>${b.win_prob != null ? pct0(b.win_prob) : "—"}</b></div>
       <div><span class="lbl">${escapeHtml(a.abbr)} out</span><b class="bk-small">${names("away")}</b></div>
       <div><span class="lbl">${escapeHtml(h.abbr)} out</span><b class="bk-small">${names("home")}</b></div>

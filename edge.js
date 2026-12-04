@@ -11,6 +11,7 @@ const EG_LG = {
   name: t => rankedName(t),                            // "12 Duke Blue Devils"
   sub: t => `${fmtRecord(t)}, ${t.conf} · net ${sgn(t.adjNet)} adj. · ${t.record.last10} last 10`,
   players: false,                                      // the college feed has no player projections
+  rawModelTotal: true,   // college still shows its raw total with no line; NBA sets false (bb-value-board decision 0.4)
 };
 const EDGE = document.documentElement.classList.contains("edge-look");
 
@@ -311,7 +312,8 @@ function egLine(el, g, a, h) {
   ];
   const big = Math.max(6, ...lines.filter(l => l.v != null).map(l => Math.ceil(Math.abs(l.v) + 1)));
   const x = v => 50 + 48 * v / big;
-  const total = b ? (b.projection_total != null ? b.projection_total : b.total != null ? Number(b.total).toFixed(1) : null) : null;
+  // "Model total" is the board's projection (the market total); the raw model total only where EG_LG allows it
+  const total = b ? (b.mkt_total != null && b.projection_total != null ? b.projection_total : EG_LG.rawModelTotal && b.total != null ? Number(b.total).toFixed(1) : null) : null;
   el.innerHTML = `<h2 class="wgb-panel-h">The line, three ways</h2>
     <div class="eg-lkey"><span><i class="rt"></i>Ratings</span><span><i class="mk"></i>Market</span>${model != null ? `<span><i class="md"></i>Model</span>` : ""}</div>
     <div class="eg-ltrack" aria-hidden="true"><span class="z" style="left:50%"></span>

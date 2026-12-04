@@ -33,6 +33,12 @@ convention changes. The rules follow the NBA, NFL and CFB dashboards'.
   the College/NBA switch (`HOOPS` in rhyman7.github.io's `site-bar.js`). They stay in the markup as
   the fallback when the bar script does not load. A new page is added to both.
 
+- **Model total (Dec 4, 2026; bb-value-board decision 0.4, fix A6).** "Model total" shows the board's
+  `projection_total` when a market total is posted (it is then the line). With no line, the model's
+  raw `total` is shown only where the settings block allows it (`LG.rawModelTotal` in `insights.js`,
+  `EG_LG.rawModelTotal` in `edge.js`): true on this college site, false on the NBA site, where the
+  model total is hidden. Nothing on the college pages changed.
+
 - **Game Breakdown (Nov 28, 2026).** `insights.js` and `insights.css` build the beginner's breakdown at
   the top of each matchup page (plain-English read, ratings line vs the market, Four Factors for this
   matchup, luck check, opponent-adjusted form, schedule spot, season series, and the value board's
