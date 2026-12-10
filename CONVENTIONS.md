@@ -137,3 +137,7 @@ compared page by page with `main` and are identical).
   "More on this game" (`.eg-shut`).
 - The win chance and model line are the value board's (`win_prob`, `projection`), always labelled
   as the model's, next to the note that it has not beaten the closing line.
+
+**Player links (Dec 10, 2026).** `edge.js` and `edge.css` carry the NBA site's code for linking
+player names to Matchup grades (rhyman7/nba, Nov 30). College's `EG_LG` sets neither `grades` nor
+`gradePage`, so nothing links here; the code is copied only to keep the two files the same.
