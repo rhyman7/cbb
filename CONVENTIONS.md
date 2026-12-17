@@ -55,6 +55,8 @@ convention changes. The rules follow the NBA, NFL and CFB dashboards'.
   `h1.wgb-h1` and one sentence; Dec 16, 2026, step 3 of the two-part redesign). No "New here?" link:
   the site bar's Learn tab holds How to read. Titles are sentence case and name the page ("College basketball matchups,
   tonight", a matchup by its two teams).
+  Tonight and the matchup page carry a "Matchup grades for today ›" link (`wgb-how` placement, as on
+  the NBA site) to `/bb-value-board/docs/cbb/matchups.html` (Dec 16, 2026; bb-value-board #115).
   - **No header row of its own on screen.** The page's `<header class="topbar">` stays in the
     markup, hidden on screen once the site bar is on the page, and **still prints as before**.
   - **One controls row**, `#pageControls.page-controls`, on every page but How to Read Matchups:
