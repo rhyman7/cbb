@@ -144,3 +144,7 @@ compared page by page with `main` and are identical).
 **Player links (Dec 10, 2026).** `edge.js` and `edge.css` carry the NBA site's code for linking
 player names to Matchup grades (rhyman7/nba, Nov 30). College's `EG_LG` sets neither `grades` nor
 `gradePage`, so nothing links here; the code is copied only to keep the two files the same.
+
+## Branch cleanup (Dec 17, 2026)
+
+Merged branches are not deleted automatically. To clear them, run the **Delete merged branches** Action (`delete-merged-branches.yml`) by hand from the Actions tab: leave "dry_run" ticked first to see the list, then run it again unticked. It deletes a branch only when every commit on it is already in main, or its head is the exact commit a merged pull request came from. It never touches main, gh-pages, a branch with an open pull request, or a branch in its "keep" input (default `shadow-log history-pull`: branches a workflow writes to or is started by). A deleted branch whose pull request merged can be restored from the PR page. Same workflow as rhyman7/fb-value-board, nfl, cfb and the hub, plus the "keep" input (audit item U31).
