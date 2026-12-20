@@ -8,7 +8,7 @@ Head to Head rank bars. It is the NBA site's code, adapted for 365 teams.
 ## Pages
 
 - **Tonight's Matchups** (`index.html`): every game between two Division I teams on the day's
-  slate, grouped by tip-off time, with the AP Top 25 rank before ranked teams. Filter by conference
+  slate, grouped by tip-off time (live games first, finished games last), with the AP Top 25 rank before ranked teams. Filter by conference
   or to games with a ranked team. Each row has both teams (record, conference, adjusted net rating),
   the spread, the total, implied team totals, the arena and TV. B2B marks a team playing on
   consecutive days; "5d rest" a team with five or more days off. Live scores and ESPN's current
