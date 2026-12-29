@@ -10,7 +10,7 @@ const LG = {
   close: 5,            // a "close game": decided by this many points or fewer, or overtime
   luckWins: 1.5,       // flag a record this many wins off its scoring margin
   feed: "/bb-value-board/docs/feed/cbb.json",
-  boardGame: "/bb-value-board/docs/cbb/game.html?game=",
+  boardGame: "/bb-value-board/docs/cbb/game.html?id=",
   college: true,
   // the college model's raw total is still shown where no total is posted (true); the NBA site sets
   // false (bb-value-board decision 0.4, Dec 3, 2026)
