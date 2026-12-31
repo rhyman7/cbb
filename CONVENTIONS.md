@@ -191,6 +191,8 @@ player names to Matchup grades (rhyman7/nba, Nov 30). College's `EG_LG` sets nei
   and the ratings' neutral-court number, both the last seen before tip-off and kept after it. Nothing is typed in. The
   page works out the order from the seeds (first round) and from who won (later rounds).
 - **Match teams by name, never by home and away**, in the build and on the page: ESPN can swap the two on a neutral floor.
+  Live scores on Tonight and the matchup page go through `liveFor` in `common.js`, which turns ESPN's sides round when
+  the names are reversed (Dec 31, 2026; the NBA site has the same function). Don't read `LIVE[id].home` or `.away` directly.
 - The schedule holds the tournament's blank games months ahead. The file stays empty until teams are named. A round
   name the build doesn't know is printed in the build log, and the game still shows. A "2nd Round" game on a
   first-round day is read as first round (one is mislabelled on the 2027 schedule).
