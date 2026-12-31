@@ -12,6 +12,7 @@ async function init() {
     return;
   }
   const games = gamesOn(VIEW_DATE);
+  if (DATA.bracket) document.getElementById("bracketLink").hidden = false;   // the NCAA tournament is on (bracket.html)
   const mode = dayMode();
   const title = mode === "current" && VIEW_DATE === todayEt() ? "College basketball matchups, tonight" : `College basketball matchups, ${fmtDay(VIEW_DATE)}`;
   document.getElementById("weekTitle").textContent = title;
@@ -92,7 +93,8 @@ function rowTeam(g, sideKey) {
   const lost = done && score != null && other != null && score < other;
   const sub = !t ? "" : score != null || dayMode() === "past" ? `${fmtRecord(t)}, ${t.conf}`
     : `${fmtRecord(t)}, ${t.conf}, net ${sgn(t.adjNet)}`;
-  const name = t ? rankedName(t) : g[sideKey + "Name"] || g[sideKey];
+  const seed = g.post && g.post[sideKey + "Seed"];
+  const name = t ? (seed ? `${seed} ${t.team}` : rankedName(t)) : g[sideKey + "Name"] || g[sideKey];
   return `<div class="gr-team ${sideKey}${lost ? " lost" : ""}">
     ${slabHtml(g[sideKey], g[sideKey])}
     <div class="gr-tx"><div class="gr-name">${escapeHtml(name)} ${score == null ? restTag(g, sideKey) : ""}</div><div class="gr-sub">${escapeHtml(sub)}</div></div>

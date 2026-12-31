@@ -24,6 +24,7 @@ the published file, so the board can show how a line has moved since the morning
 import argparse
 import json
 import math
+import re
 import sys
 import time
 import urllib.request
@@ -56,6 +57,7 @@ HCA_RIDGE = 1e7             # home court is held at the prior: early-season home
                             # weaker teams, which a free solve mistakes for home court (it found 7 to 9 points)
 SLATE_DAYS_BACK = 3         # finished days kept in data.json for the date strip
 SLATE_DAYS_AHEAD = 6        # upcoming days kept
+COUNTED = (2, 3)            # season types on the site: regular season and postseason (NCAA tournament, NIT)
 PLAYER_ROWS = 9            # players per team card, by minutes per game
 LOG_GAMES = 10              # game log entries kept per player
 
@@ -117,7 +119,7 @@ def division_one(sched):
 
 def team_games(tb, pb, sched):
     """One row per team per finished game, with the opponent's numbers beside it."""
-    tb = tb[tb.season_type == 2].copy()
+    tb = tb[tb.season_type.isin(COUNTED)].copy()
     neutral = set(sched.loc[sched.neutral_site.fillna(False).astype(bool), "game_id"].astype(int))
     num = ["team_score", "field_goals_made", "field_goals_attempted", "three_point_field_goals_made",
            "three_point_field_goals_attempted", "free_throws_made", "free_throws_attempted",
@@ -296,7 +298,7 @@ def summarize_teams(g_all, d1, ranks):
 # ---------------------------------------------------------------- players
 
 def summarize_players(pb, g, teams):
-    pb = pb[pb.season_type == 2].copy()
+    pb = pb[pb.season_type.isin(COUNTED)].copy()
     pb["minutes"] = pd.to_numeric(pb["minutes"], errors="coerce")
     played = pb[pb.minutes.fillna(0) > 0].copy()
     played["date"] = pd.to_datetime(played.game_date)
@@ -374,7 +376,7 @@ def summarize_players(pb, g, teams):
 def defense_vs_position(pb, teams):
     """Points, rebounds, assists and threes a defense allows per game to guards, forwards and centers
     (ESPN's position labels: G, F, C), with the league rank (1 = allows the fewest)."""
-    pb = pb[(pb.season_type == 2) & (pd.to_numeric(pb.minutes, errors="coerce").fillna(0) > 0)].copy()
+    pb = pb[pb.season_type.isin(COUNTED) & (pd.to_numeric(pb.minutes, errors="coerce").fillna(0) > 0)].copy()
     for c in ["points", "rebounds", "assists", "three_point_field_goals_made"]:
         pb[c] = pd.to_numeric(pb[c], errors="coerce").fillna(0)
     by = (pb.groupby(["opponent_team_abbreviation", "game_id", "athlete_position_abbreviation"])
@@ -447,8 +449,9 @@ def rest_days(team_dates, abbr, day):
 
 
 def current_ranks(sched, today):
-    """AP rank by abbreviation: from each team's next game (ESPN's current poll), else its last one."""
-    s = sched.copy()
+    """AP rank by abbreviation: from each team's next game (ESPN's current poll), else its last one.
+    Postseason games are left out: there ESPN's rank field holds the tournament seed."""
+    s = sched[sched.season_type == 2].copy()
     s["day"] = pd.to_datetime(s.date, utc=True).dt.tz_convert(ET).dt.date
     rows = []
     for side in ("home", "away"):
@@ -460,7 +463,7 @@ def current_ranks(sched, today):
 
 
 def build_schedule(sched, teams, today, published):
-    s = sched[sched.season_type == 2].copy()
+    s = sched[sched.season_type.isin(COUNTED)].copy()
     s["et"] = pd.to_datetime(s.date, utc=True).dt.tz_convert(ET)
     s["day"] = s.et.dt.date
     s = s[(s.home_abbreviation != "TBD") & (s.away_abbreviation != "TBD")]
@@ -505,6 +508,7 @@ def build_schedule(sched, teams, today, published):
             "awayRank": teams[away].get("rank"), "homeRank": teams[home].get("rank"),
             "tv": x.broadcast_name if isinstance(x.broadcast_name, str) else "",
             "note": x.notes_headline if isinstance(x.notes_headline, str) and x.notes_headline.strip() else "",
+            **postseason(x),
             "awayRest": ar, "homeRest": hr, "awayG7": ag7, "homeG7": hg7,
             "altitude": ALTITUDE.get(home) if not x.neutral_site else None,
         }
@@ -522,6 +526,108 @@ def build_schedule(sched, teams, today, published):
             gm["lineOpen"] = {"spread": gm.get("spread"), "total": gm.get("total"), "at": datetime.now(ET).strftime("%Y-%m-%d %H:%M")}
         games.append(gm)
     return slate_day, games
+
+
+# ---------------------------------------------------------------- the postseason and the bracket
+
+REGIONS = ("East", "South", "West", "Midwest")
+ROUNDS = {"opening": "Opening round", "r1": "1st round", "r2": "2nd round", "s16": "Sweet 16", "e8": "Elite 8",
+          "ff": "Final Four", "final": "Championship"}
+ROUND_WORDS = (("opening", r"first four|opening"), ("r1", r"\b(1st|first) round|round of 64"),
+               ("r2", r"\b(2nd|second) round|round of 32"), ("s16", r"sweet|regional semi"), ("e8", r"elite|regional final"),
+               ("ff", r"final four|national semi"), ("final", r"^national championship|championship game"))
+
+
+def ncaa_spot(headline):
+    """(region, round) of an NCAA tournament game from ESPN's note, e.g. "NCAA Men's Basketball Championship
+    - East Region - 1st Round"; None for any other game. A round it doesn't know is "other"."""
+    if not isinstance(headline, str) or not re.search(r"\bNCAA\b.*\b(Championship|Tournament)\b", headline):
+        return None
+    parts = [p.strip() for p in headline.split(" - ")]
+    region = next((r for p in parts[1:] for r in REGIONS if re.match(rf"{r}\b", p)), None)
+    last = parts[-1] if len(parts) > 1 else ""
+    return region, next((k for k, w in ROUND_WORDS if re.search(w, last, re.I)), "other")
+
+
+def seed(v):
+    return int(v) if pd.notna(v) and 1 <= v <= 16 else None
+
+
+def postseason(x):
+    """The card's label for a postseason game, and the seeds in the NCAA tournament. {} in the regular season."""
+    if x.season_type != 3:
+        return {}
+    head = x.notes_headline if isinstance(x.notes_headline, str) else ""
+    spot = ncaa_spot(head)
+    if not spot:
+        parts = [p.strip() for p in head.split(" - ") if p.strip()]
+        return {"post": {"name": parts[0] if parts else "Postseason", "tag": parts[-1] if len(parts) > 1 else ""}}
+    region, rnd = spot
+    tag = " · ".join(v for v in (region, ROUNDS.get(rnd)) if v)
+    return {"note": "NCAA tournament" + "".join(", " + v for v in (region, ROUNDS.get(rnd)) if v),
+            "post": {"name": "NCAA tournament", "tag": tag, "awaySeed": seed(x.away_current_rank), "homeSeed": seed(x.home_current_rank)}}
+
+
+def neutral_margin(teams, league, away, home):
+    """The ratings' number on a neutral floor, home minus away: the same as ratingsLine().neutralMargin in insights.js."""
+    a, h = teams.get(away), teams.get(home)
+    if not a or not h:
+        return None
+    pace = a["pace"] * h["pace"] / league["pace"]
+    return r1(pace * (h["offense"]["adjOrtg"] + a["defense"]["adjDrtg"] - a["offense"]["adjOrtg"] - h["defense"]["adjDrtg"]) / 100)
+
+
+def build_bracket(sched, teams, league, today, season, published):
+    """Every NCAA tournament game on the schedule, for bracket.html. The line and the ratings' number are the
+    last ones seen before tip-off, carried over from the published file once a game has started. The page puts
+    the games in bracket order by seed and by who won, so nothing here is typed in."""
+    out = {"season": season, "games": []}
+    s = sched[(sched.season_type == 3) & sched.notes_headline.map(lambda v: ncaa_spot(v) is not None)].copy()
+    # the schedule holds blank games months ahead: nothing is written until the bracket names teams
+    if s.empty or ((s.home_abbreviation == "TBD") | (s.away_abbreviation == "TBD")).all():
+        return out
+    s["et"] = pd.to_datetime(s.date, utc=True).dt.tz_convert(ET)
+    s = s.sort_values(["et", "game_id"])
+    now = pd.Timestamp.now(tz=ET)
+    spots = {x.game_id: ncaa_spot(x.notes_headline) for x in s.itertuples()}
+    r1_days = pd.Series([x.et.date() for x in s.itertuples() if spots[x.game_id][1] == "r1"]).value_counts()
+    first = min([x.et for x in s.itertuples() if spots[x.game_id][1] == "r1"], default=None)
+    old = {g["id"]: g for g in (published or {}).get("games", [])} if (published or {}).get("season") == season else {}
+    soon = sorted({x.et.date() for x in s.itertuples() if not x.status_type_completed and today <= x.et.date() <= today + timedelta(days=5)})
+    lines = {}
+    for d in soon:
+        lines.update(espn_lines(d) or {})
+    for x in s.itertuples():
+        region, rnd = spots[x.game_id]
+        if rnd == "other" and region and first is not None and x.et < first:
+            rnd = "opening"                                    # a new name for the games before the first round
+        if rnd == "r2" and r1_days.get(x.et.date(), 0) >= 4:
+            rnd = "r1"                                         # mislabelled: the two rounds never share a day (seen on the 2027 schedule)
+        done = bool(x.status_type_completed)
+        side = lambda k: {"a": getattr(x, f"{k}_abbreviation"),
+                          "n": (teams.get(getattr(x, f"{k}_abbreviation")) or {}).get("short") or getattr(x, f"{k}_location"),
+                          "s": seed(getattr(x, f"{k}_current_rank")),
+                          "p": int(getattr(x, f"{k}_score")) if done and pd.notna(getattr(x, f"{k}_score")) else None}
+        g = {"id": str(x.game_id), "start": x.et.tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ"), "day": x.et.date().isoformat(),
+             "timeValid": bool(x.time_valid), "region": region, "round": rnd, "away": side("away"), "home": side("home"),
+             "line": None, "rate": None}
+        for k in ("away", "home"):
+            if not isinstance(g[k]["a"], str) or g[k]["a"] == "TBD":
+                g[k].update(a="TBD", n=None)
+        # the published numbers belong to the teams as listed then: ESPN can swap home and away on a neutral floor
+        prev = old.get(g["id"])
+        if prev:
+            turn = -1 if prev["home"]["a"] == g["away"]["a"] != "TBD" else 1 if prev["home"]["a"] == g["home"]["a"] else 0
+            for k in ("line", "rate"):
+                if turn and prev.get(k) is not None:
+                    g[k] = turn * prev[k] + 0.0
+        if not done and x.et > now:
+            ln = lines.get(g["id"])
+            sp = home_spread(ln["details"], g["away"]["a"], g["home"]["a"]) if ln else None
+            g["line"] = sp if sp is not None else g["line"]
+            g["rate"] = neutral_margin(teams, league, g["away"]["a"], g["home"]["a"])
+        out["games"].append(g)
+    return out
 
 
 # ---------------------------------------------------------------- main
@@ -562,6 +668,18 @@ def main():
             published = None
     slate_day, games = build_schedule(sched, teams, today, published)
 
+    # data/bracket.json, for bracket.html. A fault here never stops the site's data: the last file stays.
+    bpath = out.with_name("bracket.json")
+    try:
+        was = json.loads(bpath.read_text()) if bpath.exists() else None
+        bracket = build_bracket(sched, teams, league, today, season, was)
+        bpath.write_text(json.dumps(bracket, separators=(",", ":"), allow_nan=False))
+        odd = sorted({g["id"] for g in bracket["games"] if g["round"] == "other"})
+        note(f"bracket: {len(bracket['games'])} NCAA tournament games" + (f"; round not recognised for {', '.join(odd)}" if odd else ""))
+    except Exception as e:
+        bracket = {"games": []}
+        note(f"bracket not updated: {e!r}")
+
     through = g.date.max().strftime("%Y-%m-%d")
     data = {
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -571,6 +689,7 @@ def main():
         "gamesCounted": int(len(g) // 2),  # Division I vs Division I
         "slateDate": slate_day.isoformat(),
         "games": games,
+        **({"bracket": True} if bracket["games"] else {}),
         "teams": teams,
         "gameLogs": logs,
         "league": league,
