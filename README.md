@@ -64,4 +64,5 @@ python -m http.server 8000          # then open http://localhost:8000
 - **Here now, read from the value board's feed** (rhyman7/bb-value-board, `docs/feed/cbb.json`, same
   site): each matchup page's "Model and injuries" block, with the board's projection and the injury
   news for the game, and the "Full model breakdown" link to the board's game page.
-- **Not built:** the women's game and an NCAA tournament bracket view.
+- **The NCAA tournament bracket** (`bracket.html`, from `data/bracket.json`) fills itself in once the bracket is out (Dec 31, 2026).
+- **Not built:** the women's game.

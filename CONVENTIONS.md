@@ -36,7 +36,7 @@ convention changes. The rules follow the NBA, NFL and CFB dashboards'.
   script or stylesheet, a table with too few rows, or "undefined"/"NaN" showing on a page. The
   **Smoke test** Action (`smoke.yml`) runs it on every pull request and on `main` when a merge
   changes page code; data-only commits don't start it. A red run on a pull request means don't
-  merge. It loads `index.html`, the first game's `matchup.html`, `ratings.html`, `compare.html` and `how-to-read.html`. From the matchup page it also opens the "Full model breakdown" link on the live board (`/bb-value-board/docs/cbb/game.html?id=`) and fails if the board says the game is not there, the dead link of second review F12.
+  merge. It loads `index.html`, the first game's `matchup.html`, `bracket.html`, `ratings.html`, `compare.html` and `how-to-read.html`. From the matchup page it also opens the "Full model breakdown" link on the live board (`/bb-value-board/docs/cbb/game.html?id=`) and fails if the board says the game is not there, the dead link of second review F12.
   If a page is added, renamed or removed, or an element it checks is renamed, update `smoke.json` in
   the same change. A day with no games passes: the games list may be its "no games" note, and a
   `follow` marked `optional` is skipped, with a line saying so, when there is no game to open.
@@ -179,6 +179,25 @@ player names to Matchup grades (rhyman7/nba, Nov 30). College's `EG_LG` sets nei
   is no Final group and the day keeps its tip-off groups. The +EDGE cards and the printed rows use
   the same order. Ryan's call, Dec 20, 2026. Same rule on the other basketball site and both
   football sites: change all four together.
+
+## The postseason and the NCAA bracket (N4 part 4, Dec 31, 2026; Ryan approved the mockup)
+
+- **Postseason games are on the site** (ESPN season type 3: NCAA tournament, NIT, Crown), from Dec 31, 2026. They
+  count in records, stats and ratings like any other game (`COUNTED` in `scripts/build_data.py`). Each carries `post`
+  (name, tag, seeds); Tonight's card shows it as a label (`.eg-post` in `edge.css`, the same file as the NBA site's).
+- **ESPN's rank field holds the seed in tournament games.** The AP rank is read from regular-season games only, and a
+  tournament card shows the seed in its place.
+- **`bracket.html`** reads `data/bracket.json`: every NCAA tournament game with region, round, seeds, scores, the line
+  and the ratings' neutral-court number, both the last seen before tip-off and kept after it. Nothing is typed in. The
+  page works out the order from the seeds (first round) and from who won (later rounds).
+- **Match teams by name, never by home and away**, in the build and on the page: ESPN can swap the two on a neutral floor.
+- The schedule holds the tournament's blank games months ahead. The file stays empty until teams are named. A round
+  name the build doesn't know is printed in the build log, and the game still shows. A "2nd Round" game on a
+  first-round day is read as first round (one is mislabelled on the 2027 schedule).
+- A fault in the bracket never stops the build of `data.json`.
+- **No picks, title odds or chances to advance**: those would be a new model output, with their own test.
+- The Bracket tab is in rhyman7.github.io's `site-bar.js` (`bracketOn`): the day after Selection Sunday to April 30.
+- Tested by replaying March 2026 through the builder at 19 dates.
 
 ## Branch cleanup (Dec 17, 2026)
 
