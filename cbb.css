@@ -4,7 +4,7 @@
 .tables-row.cbb-tables { grid-template-columns: minmax(0, 1fr); }
 .th-note { font-weight: 400; font-size: 0.78rem; color: var(--text-dim); margin-left: 6px; }
 .rec-sub { display: block; font-weight: 400; font-size: 0.8125rem; color: var(--text-dim); margin-top: 2px; }
-.defpos-row.cbb-defpos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.defpos-row.cbb-defpos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cbb-defpos .defpos-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .inj { background: var(--neg-bg); color: #fca5a5; }
 
