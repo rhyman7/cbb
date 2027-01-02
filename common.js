@@ -448,13 +448,13 @@ function renderTeamCard(t, g) {
     </div>
 
     <div class="defpos-row cbb-defpos">
-      ${["G", "F", "C"].map(p => defPosBlock(p, t.vsPos && t.vsPos[p])).join("")}
+      ${["G", "F"].map(p => defPosBlock(p, t.vsPos && t.vsPos[p])).join("")}
     </div>
     ${recentGames(t)}
   </div>`;
 }
 
-const POS_NAME = { G: "guards", F: "forwards", C: "centers" };
+const POS_NAME = { G: "guards", F: "forwards and centers" };
 function defPosBlock(pos, d) {
   const title = `Defense vs ${POS_NAME[pos]}`;
   if (!d) return `<div class="defpos-block"><h4>${title}</h4><div class="empty-note">No data</div></div>`;
@@ -489,7 +489,7 @@ function playerTable(t) {
     return `<td class="num">${r[k] == null ? "—" : dispNum(r[k])}</td>`;
   }).join("")}</tr>`).join("");
   return `<div class="table-block">
-    <h4>Players <span class="th-note">top ${rows.length} by minutes, per game. Click a name for the game log.</span></h4>
+    <h4>Players <span class="th-note">top ${rows.length} by minutes, per game against Division I teams. Click a name for the log of every game.</span></h4>
     <table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
   </div>`;
 }

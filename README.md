@@ -40,8 +40,10 @@ box scores, player box scores; no key needed) and writes `data/data.json`:
   possessions and on points (SRS). Neutral-site games carry no home court. Home court is held at
   3.5 points (5 per 100 possessions): a free estimate early in the season mistakes the weak
   opponents teams schedule at home for home court.
-- **Pace** is possessions per 40 minutes. **Players**: each team's top nine by minutes, with their
-  last 10 games. **Defense by position**: what opposing guards, forwards and centers score per game.
+- **Pace** is possessions per 40 minutes. **Players**: each team's top nine by minutes, per game
+  against Division I teams, with a log of their last 10 games of any kind. **Defense by position**: what opposing
+  guards, and forwards and centers together, score per game in those games. **SoS** is the average SRS of the
+  opponents played.
 - **Schedule**: three days back and six ahead of the slate, games between two Division I teams, with
   rest, the AP ranks, conference-game flag and altitude for the high home courts.
 

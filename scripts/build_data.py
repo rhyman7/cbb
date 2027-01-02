@@ -235,7 +235,7 @@ def summarize_teams(g_all, d1, ranks):
                 "srs": r1(osrs + dsrs),
                 "osrs": r1(osrs),
                 "dsrs": r1(dsrs),
-                "sos": r1(osrs + dsrs - mov),
+                "sos": None,        # filled in below, once every team is rated
             },
             "offense": {
                 "ppg": r1(t.team_score.mean()),
@@ -285,6 +285,11 @@ def summarize_teams(g_all, d1, ranks):
                 for x in ta.itertuples()
             ],
         }
+    # strength of schedule: the average rating (SRS) of the opponents played, one per game. Until Jan 2, 2027
+    # it was SRS minus the average margin, which also carried home court and the ratings' shrinkage (L24)
+    for a in abbrs:
+        opps = g.loc[g.team_abbreviation == a, "opponent_team_abbreviation"]
+        teams[a]["record"]["sos"] = r1(float(np.mean([o_pts[o] + d_pts[o] for o in opps])))
     league = {
         "ortg": r1(100 * g.team_score.sum() / g.poss.sum()),
         "pace": r1(g.pace40.mean()),
@@ -298,6 +303,9 @@ def summarize_teams(g_all, d1, ranks):
 # ---------------------------------------------------------------- players
 
 def summarize_players(pb, g, teams):
+    """Per-game numbers count games between two Division I teams (g), as the team numbers do; the game
+    logs and the "out last game" tag use every game (L24, Jan 2, 2027)."""
+    counted = set(g.game_id.astype(int))
     pb = pb[pb.season_type.isin(COUNTED)].copy()
     pb["minutes"] = pd.to_numeric(pb["minutes"], errors="coerce")
     played = pb[pb.minutes.fillna(0) > 0].copy()
@@ -315,19 +323,22 @@ def summarize_players(pb, g, teams):
     for a, t in teams.items():
         frames = {}
         tp = played[played.team_abbreviation == a]
-        team_games_n = len(t["games"])
+        team_games_n = sum(x["d1"] for x in t["games"])
         last_game = t["games"][-1]["id"] if t["games"] else None
         rows = []
-        for pid, p in tp.groupby("athlete_id"):
+        for pid, every in tp.groupby("athlete_id"):
+            p = every[every.game_id.astype(int).isin(counted)]
             n = len(p)
+            if not n:
+                continue
             S = p[num].sum()
             last5 = p.tail(5)
             key = f"{a}_{pid}"
             # where the player was in the team's last game: played, or listed out and why
             # (the college box scores carry no reason, so only "didn't play" is known)
             out_reason = "Did not play" if last_game and (last_game, pid) not in played_in else None
-            frames[key] = p
-            info = p.iloc[-1]
+            frames[key] = every
+            info = every.iloc[-1]
             rows.append({
                 "player": info.athlete_display_name,
                 "short": info.athlete_short_name,
@@ -373,16 +384,28 @@ def summarize_players(pb, g, teams):
     return logs
 
 
-def defense_vs_position(pb, teams):
-    """Points, rebounds, assists and threes a defense allows per game to guards, forwards and centers
-    (ESPN's position labels: G, F, C), with the league rank (1 = allows the fewest)."""
+POS_GROUP = {"G": "G", "PG": "G", "SG": "G", "F": "F", "SF": "F", "PF": "F", "C": "F"}
+
+
+def defense_vs_position(pb, teams, g):
+    """Points, rebounds, assists and threes a defense allows per game to guards (G) and to forwards and
+    centers together (F), with the rank among Division I teams (1 = allows the fewest). Centers have no row
+    of their own: ESPN lists about 1 college player in 22 as one, so over half of games have none, and the
+    rank would mostly say how many a team had faced. The board's college Matchup grades use the same two groups.
+    g: the games between two Division I teams, the only ones counted."""
+    pb = pb[pb.game_id.astype(int).isin(set(g.game_id.astype(int)))]
     pb = pb[pb.season_type.isin(COUNTED) & (pd.to_numeric(pb.minutes, errors="coerce").fillna(0) > 0)].copy()
     for c in ["points", "rebounds", "assists", "three_point_field_goals_made"]:
         pb[c] = pd.to_numeric(pb[c], errors="coerce").fillna(0)
+    pb["athlete_position_abbreviation"] = pb.athlete_position_abbreviation.map(POS_GROUP)
     by = (pb.groupby(["opponent_team_abbreviation", "game_id", "athlete_position_abbreviation"])
           [["points", "rebounds", "assists", "three_point_field_goals_made"]].sum().reset_index())
-    avg = by.groupby(["opponent_team_abbreviation", "athlete_position_abbreviation"]).mean(numeric_only=True)
-    for pos in ["G", "F", "C"]:
+    # per game over every game, so a night with no such player counts as 0 (L24, Jan 2, 2027)
+    games = pb.groupby("opponent_team_abbreviation")["game_id"].nunique()
+    stats = ["points", "rebounds", "assists", "three_point_field_goals_made"]
+    avg = by.groupby(["opponent_team_abbreviation", "athlete_position_abbreviation"])[stats].sum()
+    avg = avg.div(games, axis=0, level=0)
+    for pos in ["G", "F"]:
         sub = avg.xs(pos, level=1) if pos in avg.index.get_level_values(1) else None
         if sub is None:
             continue
@@ -657,7 +680,7 @@ def main():
     d1_abbr = {ab for ab, _ in d1.values()}
     g = g[g.team_abbreviation.isin(d1_abbr) & g.opponent_team_abbreviation.isin(d1_abbr)]
     logs = summarize_players(pb, g, teams)
-    defense_vs_position(pb, teams)
+    defense_vs_position(pb, teams, g)
 
     out = Path(args.out)
     published = None

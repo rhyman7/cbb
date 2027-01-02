@@ -166,6 +166,15 @@ compared page by page with `main` and are identical).
 - The win chance and model line are the value board's (`win_prob`, `projection`), always labelled
   as the model's, next to the note that it has not beaten the closing line.
 
+**Schedule strength, defense by position and player averages (Outstanding tracker L24, Jan 2, 2027; Ryan's choices).**
+- SoS is the average SRS of the Division I opponents played, one per game. Don't work it out as SRS minus the average
+  margin: that carries home court and the ratings' shrinkage.
+- Defense by position counts games between two Division I teams, divides by all of them, and ranks those teams only.
+  Forwards and centers share one group: ESPN lists about 1 college player in 22 as a center. The college matchup PDF
+  (rhyman7/bb-value-board, `reports/matchup_pdf.py`) reads `vsPos`, so change it with this.
+- Player averages and last-5 points count Division I games only, so they can differ from ESPN's. The game log and the
+  "out last game" tag use every game. `check_data.py` fails a build that breaks the ranks or the totals.
+
 **Player links (Dec 10, 2026).** `edge.js` and `edge.css` carry the NBA site's code for linking
 player names to Matchup grades (rhyman7/nba, Nov 30). College's `EG_LG` sets neither `grades` nor
 `gradePage`, so nothing links here; the code is copied only to keep the two files the same.
